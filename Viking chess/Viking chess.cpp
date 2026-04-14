@@ -1,4 +1,4 @@
-﻿#include "Viking.h"
+#include "Viking.h"
 
 OCo::OCo() {
     quan = KHONG;
@@ -76,17 +76,20 @@ void BanCoViking::KhoiTao(int doKho) {
 }
 
 bool BanCoViking::DuongDiHopLe(int x1, int y1, int x2, int y2) {
+	// Di chuyen cheo khong hop le
     if (x1 != x2 && y1 != y2) return false;
+	// O dich co trong khong
     if (luoi[x2][y2].phe != TRONG) return false;
-
+	// O dich khong duoc la goc hay ngai vang neu khong phai vua
     if (luoi[x2][y2].laGoc && luoi[x1][y1].quan != VUA) return false;
     if (luoi[x2][y2].laNgaiVang && luoi[x1][y1].quan != VUA) return false;
-
+	// Kiem tra duong di ngang khong bi chan
     if (x1 == x2) {
         int minY = min(y1, y2), maxY = max(y1, y2);
         for (int i = minY + 1; i < maxY; i++)
             if (luoi[x1][i].phe != TRONG) return false;
     }
+	// Kiem tra duong di doc khong bi chan
     else {
         int minX = min(x1, x2), maxX = max(x1, x2);
         for (int i = minX + 1; i < maxX; i++)
@@ -94,40 +97,45 @@ bool BanCoViking::DuongDiHopLe(int x1, int y1, int x2, int y2) {
     }
     return true;
 }
-
+// kiem tra co phai la ke thu khong
 bool BanCoViking::LaKeThu(int x, int y, Phe pheHienTai) {
     return (luoi[x][y].phe != TRONG && luoi[x][y].phe != pheHienTai);
 }
-
+// kiem tra o nay co the dung de kep doi phuong khong
 bool BanCoViking::LaDongMinhHoacGoc(int x, int y, Phe pheHienTai) {
+    // neu o do la goc hoac ngai vang thi co the kep duoc
     if (luoi[x][y].laGoc || luoi[x][y].laNgaiVang) return true;
+    // neu o do la quan minh
     return luoi[x][y].phe == pheHienTai;
 }
 
 void BanCoViking::KiemTraKepThit(int x, int y) {
+    // lay phe cua quan vua moi di chuyen
     Phe pheCuaToi = luoi[x][y].phe;
-
+    // check huong len tren
     if (x >= 2 && LaKeThu(x - 1, y, pheCuaToi) && LaDongMinhHoacGoc(x - 2, y, pheCuaToi)) {
         if (luoi[x - 1][y].quan == VUA) troChoiKetThuc = true;
+        // xoa quan vua bi an
         luoi[x - 1][y] = OCo();
+        // giam so quan cua phe bi an
         (pheCuaToi == XAM_LUOC) ? slPhongThu-- : slXamLuoc--;
         cout << "\n>>> BUUUM! Da khep vong vay, an 1 quan tai (" << x - 1 << "," << y << ")!\n";
     }
-
+	// check huong xuong duoi
     if (x <= 6 && LaKeThu(x + 1, y, pheCuaToi) && LaDongMinhHoacGoc(x + 2, y, pheCuaToi)) {
         if (luoi[x + 1][y].quan == VUA) troChoiKetThuc = true;
         luoi[x + 1][y] = OCo();
         (pheCuaToi == XAM_LUOC) ? slPhongThu-- : slXamLuoc--;
         cout << "\n>>> BUUUM! Da khep vong vay, an 1 quan tai (" << x + 1 << "," << y << ")!\n";
     }
-
+	// check huong sang trai
     if (y >= 2 && LaKeThu(x, y - 1, pheCuaToi) && LaDongMinhHoacGoc(x, y - 2, pheCuaToi)) {
         if (luoi[x][y - 1].quan == VUA) troChoiKetThuc = true;
         luoi[x][y - 1] = OCo();
         (pheCuaToi == XAM_LUOC) ? slPhongThu-- : slXamLuoc--;
         cout << "\n>>> BUUUM! Da khep vong vay, an 1 quan tai (" << x << "," << y - 1 << ")!\n";
     }
-
+	// check huong sang phai
     if (y <= 6 && LaKeThu(x, y + 1, pheCuaToi) && LaDongMinhHoacGoc(x, y + 2, pheCuaToi)) {
         if (luoi[x][y + 1].quan == VUA) troChoiKetThuc = true;
         luoi[x][y + 1] = OCo();
@@ -163,6 +171,7 @@ void BanCoViking::VeBanCo() {
 }
 
 void BanCoViking::ThucHienNuocDi(int x1, int y1, int x2, int y2) {
+	// Kiem tra o nguon co quan cua nguoi choi khong
     if (luoi[x1][y1].phe != luotDi) {
         cout << "Khong phai luot cua ban hoac chon sai quan!\n";
         return;
@@ -172,7 +181,7 @@ void BanCoViking::ThucHienNuocDi(int x1, int y1, int x2, int y2) {
         cout << "Nuoc di khong hop le (Bi chan hoac di cheo)!\n";
         return;
     }
-
+	// Thuc hien nuoc di
     luoi[x2][y2] = luoi[x1][y1];
     luoi[x1][y1] = OCo();
 
